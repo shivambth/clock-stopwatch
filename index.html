@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A modern clock, stopwatch, and countdown timer utility with laps, presets, and sound alerts.">
+    <title>Chrono — Clock, Stopwatch &amp; Timer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="app-title">Chrono</h1>
+                <p class="app-subtitle">Clock · Stopwatch · Timer</p>
+            </div>
+            <div class="header-right">
+                <button type="button" id="sound-btn" class="icon-btn" aria-pressed="true" aria-label="Toggle sound alerts" title="Toggle sound">
+                    <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                </button>
+                <button type="button" id="settings-btn" class="icon-btn" aria-haspopup="dialog" aria-label="Open settings" title="Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <nav class="mode-tabs" role="tablist" aria-label="Timer modes">
+                <button type="button" class="mode-tab" id="tab-clock" role="tab" aria-selected="true" aria-controls="panel-clock">Clock</button>
+                <button type="button" class="mode-tab" id="tab-stopwatch" role="tab" aria-selected="false" aria-controls="panel-stopwatch">Stopwatch</button>
+                <button type="button" class="mode-tab" id="tab-timer" role="tab" aria-selected="false" aria-controls="panel-timer">Timer</button>
+            </nav>
+
+            <!-- CLOCK PANEL -->
+            <section class="panel" id="panel-clock" role="tabpanel" aria-labelledby="tab-clock" aria-hidden="false">
+                <div class="clock-display" aria-live="off">
+                    <div class="clock-time" id="clock-time">00:00:00</div>
+                    <div class="clock-meta">
+                        <span class="clock-period" id="clock-period">AM</span>
+                        <span class="clock-date" id="clock-date">Loading…</span>
+                    </div>
+                </div>
+                <p class="visually-hidden" id="clock-announcer" aria-live="polite"></p>
+            </section>
+
+            <!-- STOPWATCH PANEL -->
+            <section class="panel" id="panel-stopwatch" role="tabpanel" aria-labelledby="tab-stopwatch" aria-hidden="true">
+                <div class="stopwatch-display">
+                    <div class="big-time" id="stopwatch-time" aria-live="off">00:00.00</div>
+                    <p class="visually-hidden" id="stopwatch-announcer" aria-live="polite"></p>
+                </div>
+                <div class="action-row">
+                    <button type="button" class="btn btn-primary" id="sw-start-btn">Start</button>
+                    <button type="button" class="btn btn-secondary" id="sw-lap-btn" disabled>Lap</button>
+                    <button type="button" class="btn btn-danger" id="sw-reset-btn" disabled>Reset</button>
+                </div>
+                <div class="lap-summary" id="lap-summary" hidden>
+                    <div class="lap-stat"><span class="lap-stat-label">Laps</span><span class="lap-stat-value" id="lap-count">0</span></div>
+                    <div class="lap-stat"><span class="lap-stat-label">Total</span><span class="lap-stat-value" id="lap-total">00:00.00</span></div>
+                    <div class="lap-stat"><span class="lap-stat-label">Best</span><span class="lap-stat-value" id="lap-best">—</span></div>
+                </div>
+                <div class="lap-list" id="lap-list" role="list" aria-label="Lap times"></div>
+            </section>
+
+            <!-- TIMER PANEL -->
+            <section class="panel" id="panel-timer" role="tabpanel" aria-labelledby="tab-timer" aria-hidden="true">
+                <div class="timer-display">
+                    <div class="progress-ring" role="img" aria-label="Time remaining progress">
+                        <svg class="progress-svg" viewBox="0 0 240 240" aria-hidden="true">
+                            <circle class="progress-track" cx="120" cy="120" r="104"/>
+                            <circle class="progress-bar" id="progress-bar" cx="120" cy="120" r="104"/>
+                        </svg>
+                        <div class="progress-center">
+                            <div class="big-time timer-remaining" id="timer-remaining" aria-live="off">00:00</div>
+                            <div class="timer-state" id="timer-state">Ready</div>
+                        </div>
+                    </div>
+                    <p class="visually-hidden" id="timer-announcer" aria-live="assertive"></p>
+                </div>
+                <div class="action-row">
+                    <button type="button" class="btn btn-primary" id="timer-start-btn">Start</button>
+                    <button type="button" class="btn btn-secondary" id="timer-preset-btn" disabled>Change</button>
+                    <button type="button" class="btn btn-danger" id="timer-reset-btn" disabled>Reset</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>Built with vanilla HTML, CSS &amp; JavaScript — no frameworks.</p>
+        </footer>
+    </div>
+
+    <!-- TIMER PRESET MODAL -->
+    <div class="modal hidden" id="timer-modal" role="dialog" aria-modal="true" aria-labelledby="timer-modal-title">
+        <div class="modal-backdrop" id="timer-modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="timer-modal-title">Set Timer</h2>
+                <button type="button" class="modal-close" id="timer-modal-close" aria-label="Close dialog">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="preset-grid" id="preset-grid" role="group" aria-label="Timer presets">
+                    <button type="button" class="preset-btn" data-minutes="5">5 min</button>
+                    <button type="button" class="preset-btn" data-minutes="10">10 min</button>
+                    <button type="button" class="preset-btn" data-minutes="15">15 min</button>
+                    <button type="button" class="preset-btn" data-minutes="30">30 min</button>
+                    <button type="button" class="preset-btn" data-minutes="45">45 min</button>
+                    <button type="button" class="preset-btn" data-minutes="60">60 min</button>
+                    <button type="button" class="preset-btn" data-minutes="90">1h 30m</button>
+                    <button type="button" class="preset-btn" data-minutes="105">1h 45m</button>
+                    <button type="button" class="preset-btn" data-minutes="120">2h</button>
+                </div>
+                <div class="custom-duration">
+                    <label for="custom-minutes">Custom duration (minutes)</label>
+                    <div class="custom-row">
+                        <input type="number" id="custom-minutes" min="1" max="600" step="1" inputmode="numeric" placeholder="e.g. 25">
+                        <button type="button" class="btn btn-primary" id="custom-set-btn">Set</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="modal hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="modal-backdrop" id="settings-modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="settings-modal-title">Settings</h2>
+                <button type="button" class="modal-close" id="settings-modal-close" aria-label="Close dialog">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-row">
+                    <label for="clock-format-select">Clock format</label>
+                    <select id="clock-format-select">
+                        <option value="24">24-hour</option>
+                        <option value="12">12-hour (AM/PM)</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="theme-select">Theme</label>
+                    <select id="theme-select">
+                        <option value="dark">Dark (neon)</option>
+                        <option value="light">Light</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label for="volume-range">Alert volume</label>
+                    <input type="range" id="volume-range" min="0" max="100" step="5" value="70">
+                </div>
+                <p class="setting-note" id="volume-note">Volume: 70%</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
